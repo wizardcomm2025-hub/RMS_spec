@@ -51,3 +51,7 @@ Feature code: `RCP`
 ## Depends on
 
 Raw Material (ingredients, last purchase cost), Category Master, Menu Section, Setting → Location, POS item mapping.
+
+## Extended by
+
+[Batch Production](../batch-production/README.md) (spec 2026-11-24): an **Outputs** grid on Semi-Finished recipes, a "Batch" chip in the list, batch output items left out of the list and offered as ingredients, batch recipes refused as ingredients.

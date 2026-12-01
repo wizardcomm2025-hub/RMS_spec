@@ -47,3 +47,7 @@ Feature code: `PRD`
 
 ## Out of scope
 Editing or cancelling a production; production numbers (the id is shown); producing at a location the user isn't mapped to; nested production of semi-finished ingredients; changing the recipe item's stored cost; correcting stock already lost by P1 / P3 (the pre-check lists suspects).
+
+## Extended by
+
+[Batch Production](../batch-production/README.md) (spec 2026-11-24): a batch recipe's production enters actual quantities for each output, splits the cost by share and adds every output to stock.

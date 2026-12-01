@@ -48,3 +48,22 @@ Developer guide: [`developer-guide.html`](./developer-guide.html).
 ## Depends on
 
 User Management → Role (active roles, system role flag); Setting → Location, Department (dropdown sources).
+
+## Login fix (2026-11-23)
+| # | Problem | Fix |
+|---|---|---|
+| L1 | `Users/GetToolListForCompany` authenticated with `CompanyId = 0`, so `SP_AuthenticateUser` returned matching users of **every** company in the tenant DB; when the first one belonged to another company the login was refused as "Username or password is incorrect" | `UserService.Authenticate` always passes the site's company (`ITenantContext.CompanyId`, resolved from the host) to `SP_AuthenticateUser` / `SP_AuthenticateCompany` |
+| L2 | Every error in `GetToolListForCompany` (e.g. "Your onboarding payment is pending…") was hidden behind "Username or password is incorrect" | New `LoginRefusedException`: its message is shown as it is; any other error shows "We couldn't sign you in right now. Please try again." and is logged |
+| L3 | `Users/authenticate` and `Users/authenticateotp` sent the exception message **and stack trace** to the client | They show the refusal's message or the generic text above; details only in the log |
+
+Files: `Services/UserService.cs`, `Controllers/UsersController.cs`. No SQL or UI change. Checks: `dotnet build BypassDhabaAPI.sln` — 0 errors. Not run: a login on stage (deploy the API first).
+
+## Forgot-password fix (2026-11-23)
+| # | Problem | Fix |
+|---|---|---|
+| F1 | A stored address like `mailto:name@gmail.com` was sent as it is; the mail server refused it or the send hung until the timeout | A leading `mailto:` (any case) and spaces are removed; the address must be one valid email. `mailtoname@gmail.com` (no colon) is kept as it is. No valid address → "Your account has no valid email address. Ask your administrator to reset your password." |
+| F2 | The password was changed **before** the e-mail; a failed e-mail locked the user out | The e-mail is sent first; the password changes only after it went out. Failure → "We couldn't send the email, so your password was not changed. Please try again." |
+| F3 | `SP_ForgotPasswordByUser` found the user in **any** company, updated only the site's company, and still answered "Success" | The user is looked up in the site's company only; new `@Apply` (0 = look up, 1 = set); the password is never returned |
+| F4 | Sent from a mailbox whose password is written in the code, no timeout | Sent from the platform mailbox (Central `PlatformNotificationSecret`, `EmailTemplate`) with a 30-second timeout |
+
+Files: `DBSCRIPT/SP/dbo.SP_ForgotPasswordByUser.StoredProcedure.sql` (now `CREATE OR ALTER`), `Services/UserService.cs`. Not changed: anyone who knows a username can still trigger a reset (no reset link / token yet).

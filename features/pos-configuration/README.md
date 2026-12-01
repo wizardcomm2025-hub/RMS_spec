@@ -45,6 +45,7 @@ Feature code: `POS`
 | D6 | Permissions: `viewlist_tax_setting` to see the list and a group; `create_tax_setting` to add; `edit_tax_setting` to edit, change status and set the default. The Role screen gains *Create* and *Edit* for Tax Setting and Order Channel View | 2026-11-12 (default) |
 | D7 | Order Channels: *Seats* is shown and required (1 or more) only for seated types (channel type code `Table`); other types send 1, as the PosPro API expects a number. Turning a channel's *Active* off asks first; *Show online* switches without asking | 2026-11-12 (default) |
 | D8 | Old `SP_AddEditTaxSetting`, `SP_GetTaxSettingList`, `SP_GetTaxSettingById`, `SP_GetTaxComponentById` stay in the database for other callers; the API stops calling them | 2026-11-12 (default) |
+| D9 | Sidebar order (user request): under POS Configurations, **Menu Section** shows above **Tax Setting**; under Inventory, **Prepared Items** shows above **Recipe**. Only `Meta_Menu.DisplayOrder` changes (`RMS_API/specs/pos-configuration/menu_reorder_CENTRAL.sql`). A company with its own order in `CompanyMenuOverride.DisplayOrder` keeps it (`menu_reorder_check_TENANT.sql` lists those) | 2026-11-26 |
 
 ## Known limits
 - Order Channels' server side lives in the PosPro API: it isn't permission- or location-checked by this change.
